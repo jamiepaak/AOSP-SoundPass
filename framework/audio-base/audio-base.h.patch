@@ -1,0 +1,30 @@
+/**
+ * AOSP-SoundPass: Native audio stream 상수 추가
+ * 파일: system/media/audio/include/system/audio-base.h
+ *
+ * AUDIO_STREAM_CNT 앞에 새 스트림 추가
+ */
+
+--- a/system/media/audio/include/system/audio-base.h
++++ b/system/media/audio/include/system/audio-base.h
+@@ typedef enum {
+     AUDIO_STREAM_DEFAULT          = -1,
+     AUDIO_STREAM_MIN              = 0,
+     AUDIO_STREAM_VOICE_CALL       = 0,
+     AUDIO_STREAM_SYSTEM           = 1,
+     AUDIO_STREAM_RING             = 2,
+     AUDIO_STREAM_MUSIC            = 3,
+     AUDIO_STREAM_ALARM            = 4,
+     AUDIO_STREAM_NOTIFICATION     = 5,
+     AUDIO_STREAM_BLUETOOTH_SCO    = 6,
+     AUDIO_STREAM_ENFORCED_AUDIBLE = 7,
+     AUDIO_STREAM_DTMF             = 8,
+     AUDIO_STREAM_TTS              = 9,
+     AUDIO_STREAM_ACCESSIBILITY    = 10,
++    AUDIO_STREAM_SOUNDPASS        = 11,
+-    AUDIO_STREAM_PUBLIC_CNT       = 11,
++    AUDIO_STREAM_PUBLIC_CNT       = 12,
+     AUDIO_STREAM_ASSISTANT        = 11, // 기존 ASSISTANT가 11이면 번호 조정 필요
+-    AUDIO_STREAM_CNT              = 12,
++    AUDIO_STREAM_CNT              = 13,
+ } audio_stream_type_t;

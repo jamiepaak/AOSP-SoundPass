@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SoundPass 커스텀 OSD 패널 레이아웃 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="horizontal"
+    android:background="#DD222222"
+    android:padding="16dp"
+    android:gravity="center_vertical"
+    android:layout_marginStart="16dp"
+    android:layout_marginEnd="16dp">
+
+    <TextView
+        android:id="@+id/panel_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="SoundPass 0/15"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:layout_marginEnd="12dp"
+        android:minWidth="120dp" />
+
+    <SeekBar
+        android:id="@+id/panel_seekbar"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:max="15"
+        android:progressTint="#4CAF50"
+        android:thumbTint="#4CAF50" />
+
+</LinearLayout>

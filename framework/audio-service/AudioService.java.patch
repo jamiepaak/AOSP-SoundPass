@@ -1,0 +1,84 @@
+/**
+ * AOSP-SoundPass: AudioService 볼륨 정책 추가
+ * 파일: frameworks/base/services/core/java/com/android/server/audio/AudioService.java
+ *
+ * 세 곳 수정: MAX_STREAM_VOLUME, MIN_STREAM_VOLUME, mStreamVolumeAlias
+ */
+
+--- a/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
++++ b/frameworks/base/services/core/java/com/android/server/audio/AudioService.java
+@@ public class AudioService extends IAudioService.Stub {
+
+     // ── 1. MAX_STREAM_VOLUME ──
+     /** Maximum volume index for each stream */
+     private final int[] MAX_STREAM_VOLUME = new int[] {
+         5,  // STREAM_VOICE_CALL
+         7,  // STREAM_SYSTEM
+         7,  // STREAM_RING
+         15, // STREAM_MUSIC
+         7,  // STREAM_ALARM
+         7,  // STREAM_NOTIFICATION
+         15, // STREAM_BLUETOOTH_SCO
+         15, // STREAM_SYSTEM_ENFORCED
+         15, // STREAM_DTMF
+         15, // STREAM_TTS
+         15, // STREAM_ACCESSIBILITY
++        15, // STREAM_SOUNDPASS
+     };
+
+     // ── 2. MIN_STREAM_VOLUME ──
+     /** Minimum volume index for each stream */
+     private final int[] MIN_STREAM_VOLUME = new int[] {
+         1,  // STREAM_VOICE_CALL
+         0,  // STREAM_SYSTEM
+         0,  // STREAM_RING
+         0,  // STREAM_MUSIC
+         1,  // STREAM_ALARM
+         0,  // STREAM_NOTIFICATION
+         0,  // STREAM_BLUETOOTH_SCO
+         0,  // STREAM_SYSTEM_ENFORCED
+         0,  // STREAM_DTMF
+         0,  // STREAM_TTS
+         1,  // STREAM_ACCESSIBILITY
++        0,  // STREAM_SOUNDPASS
+     };
+
+     // ── 3. Stream alias (볼륨 연동 정책) ──
+     // SOUNDPASS를 독립 볼륨으로 쓸 경우: 자기 자신을 alias
+     // MUSIC에 연동할 경우: AudioSystem.STREAM_MUSIC 으로 설정
+     private final int[] STREAM_VOLUME_ALIAS_DEFAULT = new int[] {
+         AudioSystem.STREAM_VOICE_CALL,      // VOICE_CALL
+         AudioSystem.STREAM_RING,            // SYSTEM -> RING
+         AudioSystem.STREAM_RING,            // RING
+         AudioSystem.STREAM_MUSIC,           // MUSIC
+         AudioSystem.STREAM_ALARM,           // ALARM
+         AudioSystem.STREAM_RING,            // NOTIFICATION -> RING
+         AudioSystem.STREAM_BLUETOOTH_SCO,   // BLUETOOTH_SCO
+         AudioSystem.STREAM_RING,            // SYSTEM_ENFORCED -> RING
+         AudioSystem.STREAM_RING,            // DTMF -> RING
+         AudioSystem.STREAM_MUSIC,           // TTS -> MUSIC
+         AudioSystem.STREAM_MUSIC,           // ACCESSIBILITY -> MUSIC
++        AudioSystem.STREAM_SOUNDPASS,       // SOUNDPASS (독립 — 다른 스트림과 연동 안 함)
+     };
+
+     // ── 4. Settings DB 저장 키 ──
+     // checkVolumeSettings()에서 SOUNDPASS 볼륨 persist 처리
++    // Settings.System에 추가:
++    // "volume_soundpass" — STREAM_SOUNDPASS 볼륨 값 저장
+
+     /** @hide */
+     private void updateStreamVolumeSettings() {
+         // ... 기존 로직 ...
++        // STREAM_SOUNDPASS persist
++        sendMsg(mAudioHandler, MSG_PERSIST_VOLUME, SENDMSG_QUEUE,
++                AudioSystem.STREAM_SOUNDPASS, 0,
++                mStreamStates[AudioSystem.STREAM_SOUNDPASS], 0);
+     }
+
+     // ── 5. VolumeStreamState 초기화 ──
+     // createStreamStates()에서 SOUNDPASS용 Settings key 매핑
+     private void createStreamStates() {
+         // ...
++        // Settings.System "volume_soundpass" <-> STREAM_SOUNDPASS
+     }
+ }

@@ -1,0 +1,45 @@
+/**
+ * AOSP-SoundPass: Java 오디오 스트림 상수 추가
+ * 파일: frameworks/base/media/java/android/media/AudioSystem.java
+ */
+
+--- a/frameworks/base/media/java/android/media/AudioSystem.java
++++ b/frameworks/base/media/java/android/media/AudioSystem.java
+@@ public class AudioSystem {
+
+     /* Stream types (must match audio-base.h) */
+     public static final int STREAM_VOICE_CALL       = 0;
+     public static final int STREAM_SYSTEM           = 1;
+     public static final int STREAM_RING             = 2;
+     public static final int STREAM_MUSIC            = 3;
+     public static final int STREAM_ALARM            = 4;
+     public static final int STREAM_NOTIFICATION     = 5;
+     public static final int STREAM_BLUETOOTH_SCO    = 6;
+     public static final int STREAM_SYSTEM_ENFORCED  = 7;
+     public static final int STREAM_DTMF             = 8;
+     public static final int STREAM_TTS              = 9;
+     public static final int STREAM_ACCESSIBILITY    = 10;
++    /** @hide Custom audio stream for SoundPass routing */
++    public static final int STREAM_SOUNDPASS        = 11;
+
+-    public static final int NUM_STREAMS             = 11;
++    public static final int NUM_STREAMS             = 12;
+-    public static final int NUM_STREAM_TYPES        = 11;
++    public static final int NUM_STREAM_TYPES        = 12;
+
+     /* Stream names for debugging */
+     public static final String[] STREAM_NAMES = new String[] {
+         "STREAM_VOICE_CALL",
+         "STREAM_SYSTEM",
+         "STREAM_RING",
+         "STREAM_MUSIC",
+         "STREAM_ALARM",
+         "STREAM_NOTIFICATION",
+         "STREAM_BLUETOOTH_SCO",
+         "STREAM_SYSTEM_ENFORCED",
+         "STREAM_DTMF",
+         "STREAM_TTS",
+         "STREAM_ACCESSIBILITY",
++        "STREAM_SOUNDPASS",
+     };
+ }

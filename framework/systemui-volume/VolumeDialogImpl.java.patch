@@ -1,0 +1,64 @@
+/**
+ * AOSP-SoundPass: SystemUI 볼륨 다이얼로그에 SOUNDPASS 행 추가
+ * 파일: frameworks/base/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
+ *
+ * 볼륨 키를 눌렀을 때 나오는 패널에 SOUNDPASS 슬라이더 추가
+ */
+
+--- a/frameworks/base/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
++++ b/frameworks/base/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogImpl.java
+
+@@ public class VolumeDialogImpl implements VolumeDialog {
+
+     // ── 1. STREAMS 배열에 SOUNDPASS 추가 ──
+     private static final int[] STREAMS = {
+         AudioManager.STREAM_MUSIC,
+         AudioManager.STREAM_RING,
+         AudioManager.STREAM_ALARM,
+         AudioManager.STREAM_VOICE_CALL,
+         AudioManager.STREAM_BLUETOOTH_SCO,
+         AudioManager.STREAM_SYSTEM,
++        AudioManager.STREAM_SOUNDPASS,
+     };
+
+     // ── 2. 아이콘 리소스 매핑 ──
+     // getStreamIcon() 메서드에 추가
+     private int getStreamIcon(int streamType, boolean muted) {
+         switch (streamType) {
+             // ... 기존 case들 ...
++            case AudioManager.STREAM_SOUNDPASS:
++                return muted
++                    ? R.drawable.ic_volume_soundpass_mute  // 커스텀 아이콘
++                    : R.drawable.ic_volume_soundpass;       // 커스텀 아이콘
++                // 아이콘 없으면 기본 미디어 아이콘 사용:
++                // return muted ? R.drawable.ic_volume_media_mute
++                //              : R.drawable.ic_volume_media;
+         }
+     }
+
+     // ── 3. 스트림 이름 매핑 ──
+     // getStreamTitle() 메서드에 추가
+     private String getStreamTitle(int streamType) {
+         switch (streamType) {
+             // ... 기존 case들 ...
++            case AudioManager.STREAM_SOUNDPASS:
++                return "SoundPass";  // 또는 리소스에서: mContext.getString(R.string.volume_soundpass)
+         }
+     }
+
+     // ── 4. 확장 패널에서만 보이게 (선택사항) ──
+     // 기본 볼륨 패널에는 MUSIC만 표시, 확장 시 SOUNDPASS 표시
+     private boolean isStreamVisible(int streamType) {
+         if (streamType == AudioManager.STREAM_SOUNDPASS) {
+             return mExpanded;  // 확장했을 때만 표시
+         }
+         // ... 기존 로직 ...
+     }
+ }
+
+/**
+ * 참고: Android 12+ 에서는 VolumeDialogController.java도 수정 필요
+ * 파일: frameworks/base/packages/SystemUI/src/com/android/systemui/volume/VolumeDialogControllerImpl.java
+ *
+ * onVolumeChangedW() 에서 STREAM_SOUNDPASS 이벤트 처리
+ */

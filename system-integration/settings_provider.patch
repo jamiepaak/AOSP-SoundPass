@@ -1,0 +1,70 @@
+/**
+ * AOSP-SoundPass: Settings Provider 볼륨 저장 추가
+ * 파일: frameworks/base/packages/SettingsProvider/src/com/android/providers/settings/DatabaseHelper.java
+ *
+ * SOUNDPASS 볼륨이 재부팅 후에도 유지되도록 Settings DB에 등록
+ */
+
+--- a/frameworks/base/packages/SettingsProvider/.../DatabaseHelper.java
++++ b/frameworks/base/packages/SettingsProvider/.../DatabaseHelper.java
+
+@@ private void loadVolumeLevels(SQLiteDatabase db)
+
+     // 기존 볼륨 설정들...
+     loadSetting(stmt, Settings.System.VOLUME_MUSIC, ...);
+     loadSetting(stmt, Settings.System.VOLUME_RING, ...);
+     loadSetting(stmt, Settings.System.VOLUME_ALARM, ...);
+     // ...
+
++    // SoundPass 볼륨 초기값 설정
++    loadSetting(stmt, "volume_soundpass",
++        AudioSystem.getDefaultStreamVolume(AudioSystem.STREAM_SOUNDPASS));
+
+
+/**
+ * Settings.System 키 이름 매핑
+ * 파일: frameworks/base/core/java/android/provider/Settings.java
+ */
+
+--- a/frameworks/base/core/java/android/provider/Settings.java
++++ b/frameworks/base/core/java/android/provider/Settings.java
+
+@@ public static final class System extends NameValueTable {
+
+     /** @hide Volume for STREAM_SOUNDPASS */
++    public static final String VOLUME_SOUNDPASS = "volume_soundpass";
+
+     // VOLUME_SETTINGS_INT 배열에 추가 (Settings whitelist)
+     private static final String[] VOLUME_SETTINGS_INT = {
+         VOLUME_MUSIC,
+         VOLUME_RING,
+         VOLUME_SYSTEM,
+         VOLUME_VOICE,
+         VOLUME_ALARM,
+         VOLUME_NOTIFICATION,
+         VOLUME_BLUETOOTH_SCO,
+         VOLUME_ACCESSIBILITY,
++        VOLUME_SOUNDPASS,
+     };
+
+
+/**
+ * AudioService에서 Settings key 매핑
+ * VolumeStreamState 생성자에서 사용
+ */
+
+// AudioService.java 내부 STREAM_NAMES_SETTINGS 매핑:
++    private static final String[] STREAM_VOLUME_SETTINGS = {
++        Settings.System.VOLUME_VOICE,         // STREAM_VOICE_CALL
++        Settings.System.VOLUME_SYSTEM,        // STREAM_SYSTEM
++        Settings.System.VOLUME_RING,          // STREAM_RING
++        Settings.System.VOLUME_MUSIC,         // STREAM_MUSIC
++        Settings.System.VOLUME_ALARM,         // STREAM_ALARM
++        Settings.System.VOLUME_NOTIFICATION,  // STREAM_NOTIFICATION
++        Settings.System.VOLUME_BLUETOOTH_SCO, // STREAM_BLUETOOTH_SCO
++        "",                                   // STREAM_SYSTEM_ENFORCED (not saved)
++        "",                                   // STREAM_DTMF (not saved)
++        "",                                   // STREAM_TTS (not saved)
++        Settings.System.VOLUME_ACCESSIBILITY, // STREAM_ACCESSIBILITY
++        Settings.System.VOLUME_SOUNDPASS,     // STREAM_SOUNDPASS
++    };

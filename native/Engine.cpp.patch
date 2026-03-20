@@ -1,0 +1,68 @@
+/**
+ * AOSP-SoundPass: AudioPolicyEngine 라우팅 규칙 추가
+ * 파일: frameworks/av/services/audiopolicy/enginedefault/src/Engine.cpp
+ *
+ * SOUNDPASS 스트림의 output device 라우팅 정책 정의
+ */
+
+--- a/frameworks/av/services/audiopolicy/enginedefault/src/Engine.cpp
++++ b/frameworks/av/services/audiopolicy/enginedefault/src/Engine.cpp
+
+@@ Engine::getDeviceForStrategyInt()
+
++// ── SOUNDPASS 라우팅 전략 ──
++// Option A: MUSIC과 동일한 디바이스로 라우팅 (가장 일반적)
++// Option B: 특정 디바이스로 고정 라우팅 (외부 DAC 등)
+
+// getDeviceForStrategyInt() 함수 내부, switch문에 추가:
+
++    case AUDIO_STREAM_SOUNDPASS: {
++        // Option A: MUSIC 라우팅 따라감
++        // 스피커/헤드폰/블루투스 등 현재 MUSIC output을 그대로 사용
++        devices = getDeviceForStrategyInt(
++            STRATEGY_MEDIA, availableOutputDevices,
++            availableInputDevices, outputs);
++
++        // Option B: USB DAC / 외부 장치 우선
++        // audio_devices_t availableOutputDevicesType =
++        //     availableOutputDevices.types();
++        // if (availableOutputDevicesType & AUDIO_DEVICE_OUT_USB_DEVICE) {
++        //     devices.add(availableOutputDevices.getDevice(
++        //         AUDIO_DEVICE_OUT_USB_DEVICE, String8(""), AUDIO_FORMAT_DEFAULT));
++        // } else {
++        //     // fallback to speaker
++        //     devices = getDeviceForStrategyInt(
++        //         STRATEGY_MEDIA, ...);
++        // }
++        break;
++    }
+
+
+// ── getStrategyForStream() 함수에 추가 ──
+// SOUNDPASS를 어떤 routing strategy에 매핑할지
+
+@@ Engine::getStrategyForStream()
+
++    case AUDIO_STREAM_SOUNDPASS:
++        return STRATEGY_MEDIA;  // MUSIC과 같은 전략 사용
++        // 독립 전략이 필요하면 custom STRATEGY_SOUNDPASS 정의
+
+
+// ── ProductStrategy 방식 (Android 10+) ──
+// audio_policy_engine_product_strategies.xml 사용 시:
+
+/**
+ * <ProductStrategies>
+ *   ...기존 strategies...
+ *   <ProductStrategy name="STRATEGY_SOUNDPASS">
+ *     <AttributesGroup streamType="AUDIO_STREAM_SOUNDPASS"
+ *                      volumeGroup="soundpass">
+ *       <Attributes>
+ *         <ContentType value="CONTENT_TYPE_UNKNOWN"/>
+ *         <Usage value="USAGE_UNKNOWN"/>  <!-- 또는 custom usage -->
+ *         <Flags value="AUDIO_FLAG_NONE"/>
+ *       </Attributes>
+ *     </AttributesGroup>
+ *   </ProductStrategy>
+ * </ProductStrategies>
+ */

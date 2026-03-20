@@ -1,0 +1,38 @@
+/**
+ * AOSP-SoundPass: AudioManager public API 추가
+ * 파일: frameworks/base/media/java/android/media/AudioManager.java
+ */
+
+--- a/frameworks/base/media/java/android/media/AudioManager.java
++++ b/frameworks/base/media/java/android/media/AudioManager.java
+@@ public class AudioManager {
+
+     // ── Stream type constants ──
++    /**
++     * Used to identify the SoundPass audio stream.
++     * SoundPass provides an independent audio path with dedicated volume control
++     * for custom audio routing scenarios (external DAC, secondary speaker, etc.)
++     *
++     * @see #setStreamVolume(int, int, int)
++     * @see #getStreamVolume(int)
++     * @see #getStreamMaxVolume(int)
++     */
++    public static final int STREAM_SOUNDPASS = AudioSystem.STREAM_SOUNDPASS;
+
+     // ── DEFAULT_STREAM_VOLUME 배열 ──
+     /** @hide Default volume for each stream (index = stream type) */
+     private static final int[] DEFAULT_STREAM_VOLUME = new int[] {
+         4,  // STREAM_VOICE_CALL
+         7,  // STREAM_SYSTEM
+         5,  // STREAM_RING
+         11, // STREAM_MUSIC
+         6,  // STREAM_ALARM
+         5,  // STREAM_NOTIFICATION
+         7,  // STREAM_BLUETOOTH_SCO
+         7,  // STREAM_SYSTEM_ENFORCED
+         11, // STREAM_DTMF
+         11, // STREAM_TTS
+         11, // STREAM_ACCESSIBILITY
++        8,  // STREAM_SOUNDPASS
+     };
+ }
